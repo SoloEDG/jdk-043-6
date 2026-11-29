@@ -7,7 +7,8 @@
     "dev": "vite --host 0.0.0.0",
     "typecheck": "tsc --noEmit",
     "build": "tsc -b && vite build",
-    "preview": "vite preview --host 0.0.0.0"
+    "preview": "vite preview --host 0.0.0.0",
+    "verify:trials": "node --experimental-strip-types --no-warnings --loader ./scripts/alias-loader.mjs ./scripts/verify-runner.mjs"
   },
   "dependencies": {
     "@vitejs/plugin-react": "^4.5.0",

@@ -24,4 +24,5 @@ export const initialDocument: AtelierDocument = {
   ],
   light: { azimuth: 228, elevation: 34, intensity: .82, room: 'chapel' },
   observations: [], activeModule: 'layout', selectedShard: null,
+  trials: { lockedShardIds: [], candidateIds: [], candidates: {} },
 };

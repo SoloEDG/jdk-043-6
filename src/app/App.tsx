@@ -9,13 +9,14 @@ import { GlassPanel } from '@/features/glass';
 import { LayoutPanel } from '@/features/layout';
 import { LeadsPanel } from '@/features/leads';
 import { LightPanel, LightProjection } from '@/features/light';
+import { TrialsPanel } from '@/features/trials';
 import { ShowcasePanel } from '@/features/showcase';
 
 export function App() {
   const [document, dispatch] = useReducer(atelierReducer, initialDocument, readDocument);
   useEffect(() => writeDocument(document), [document]);
   const send = (action: AtelierAction) => dispatch(action);
-  const moduleLabels: Record<ModuleKey, string> = { glass: '玻璃选材', layout: '碎片拼接', leads: '铅条连接', light: '透光场景', showcase: '作品展示' };
+  const moduleLabels: Record<ModuleKey, string> = { glass: '玻璃选材', layout: '碎片拼接', leads: '铅条连接', light: '透光场景', trials: '配色试样', showcase: '作品展示' };
   return <div className="app-shell">
     <header className="topbar"><div className="brand-lockup"><div className="brand-mark"><span /><span /><span /><span /></div><div><strong>琉璃工坊</strong><small>GLASS ATELIER</small></div></div><div className="top-divider" /><div className="breadcrumb"><span>我的工坊</span><span className="crumb-slash">/</span><strong>{moduleLabels[document.activeModule]}</strong></div><div className="topbar-spacer" /><span className="save-state"><i /><span>已保存</span><ChevronDown size={14} /></span><button className="help-button" aria-label="帮助"><CircleHelp size={18} /></button><button className="avatar" aria-label="用户菜单">林</button></header>
     <div className="workspace">
@@ -26,6 +27,7 @@ export function App() {
           {document.activeModule === 'layout' && <LayoutPanel document={document} onMove={(id, x, y) => send({ type: 'move-shard', shardId: id, x, y })} onRotate={(id) => send({ type: 'rotate-shard', shardId: id })} onSelect={(id) => send({ type: 'select-shard', shardId: id })} />}
           {document.activeModule === 'leads' && <LeadsPanel document={document} onConnect={() => send({ type: 'connect-nearest' })} onToggle={(id) => send({ type: 'toggle-lead-style', leadId: id })} />}
           {document.activeModule === 'light' && <LightPanel document={document} onChange={(patch) => send({ type: 'set-light', patch })} />}
+          {document.activeModule === 'trials' && <TrialsPanel document={document} dispatch={send} />}
           {document.activeModule === 'showcase' && <ShowcasePanel document={document} onSave={(name) => send({ type: 'save-observation', name })} onRestore={(id) => send({ type: 'restore-observation', observationId: id })} onRename={(title) => send({ type: 'rename-work', title })} />}
         </div><div className="preview-column"><div className="preview-card"><div className="preview-head"><div><span className="eyebrow">WINDOW PREVIEW</span><strong>晨光中的玻璃窗</strong></div><button className="more-button" aria-label="预览选项">···</button></div><div className="window-scene"><LightProjection document={document} /></div><div className="preview-caption"><span><i /> 实时预览</span><span>光向 {document.light.azimuth}°</span></div></div>
           <div className="summary-card"><div className="summary-title"><span>作品概览</span><button onClick={() => send({ type: 'select-module', module: 'showcase' })}>查看详情 <ArrowDownRight size={13} /></button></div><div className="summary-grid"><div><span>玻璃碎片</span><strong>{document.shards.length}<small> 块</small></strong></div><div><span>铅条连接</span><strong>{document.leads.length}<small> 段</small></strong></div><div><span>观察时刻</span><strong>{document.observations.length}<small> 个</small></strong></div></div><div className="summary-progress"><span>作品完成度</span><div><i style={{ width: `${Math.min(100, 24 + document.shards.length * 5 + document.leads.length * 2)}%` }} /></div><strong>{Math.min(100, 24 + document.shards.length * 5 + document.leads.length * 2)}%</strong></div></div>
